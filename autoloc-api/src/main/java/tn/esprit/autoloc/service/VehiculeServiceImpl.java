@@ -5,6 +5,8 @@ import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.Utils;
 import tn.esprit.autoloc.calcul.OffreStrategy;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
+import tn.esprit.autoloc.domain.CategorieVehicule;
+import tn.esprit.autoloc.domain.StatutVehicule;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IAgenceRepository;
@@ -12,6 +14,8 @@ import tn.esprit.autoloc.repository.IEquipementRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 
@@ -106,7 +110,51 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
 
     @Override
     public List<Vehicule> findByTarifMinimum(BigDecimal tarif) {
-        return ((IVehiculeRepository) repository)
-                .findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(tarif);
+        return vehiculeRepository().findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(tarif);
+    }
+
+    // Q10
+    @Override
+    public Vehicule findByImmatriculation(String immatriculation) {
+        return vehiculeRepository().findByImmatriculationJpql(immatriculation)
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicule", "immatriculation", immatriculation));
+    }
+
+    // Q11
+    @Override
+    public List<Vehicule> findByAgenceEffectifMinimum(int effectif) {
+        return vehiculeRepository().findByAgenceEffectifMinimum(effectif);
+    }
+
+    // Q12
+    @Override
+    public List<String> findAllMarques() {
+        return vehiculeRepository().findAllMarques();
+    }
+
+    // Q13
+    @Override
+    public List<Vehicule> findByTarifSuperieurMoyenne() {
+        return vehiculeRepository().findByTarifSuperieurMoyenne();
+    }
+
+    private IVehiculeRepository vehiculeRepository() {
+        return (IVehiculeRepository) repository;
+    }
+
+    @Override
+    @Transactional
+    public Vehicule createDefault() {
+        String horodatage = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
+
+        Vehicule vehicule = new Vehicule();
+        vehicule.setImmatriculation("DEF-" + horodatage);
+        vehicule.setMarque("Inconnue");
+        vehicule.setModele("Inconnu");
+        vehicule.setCategorie(CategorieVehicule.CITADINE);
+        vehicule.setTarifJournalier(new BigDecimal("50.00"));
+        vehicule.setStatut(StatutVehicule.DISPONIBLE);
+
+        return repository.save(vehicule);
     }
 }
