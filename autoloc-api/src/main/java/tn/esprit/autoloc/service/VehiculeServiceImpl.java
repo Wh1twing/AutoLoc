@@ -15,6 +15,7 @@ import tn.esprit.autoloc.repository.IVehiculeRepository;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
@@ -142,11 +143,12 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
         return (IVehiculeRepository) repository;
     }
 
+
     @Override
     @Transactional
     public Vehicule createDefault() {
-        String horodatage = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
-
+        String horodatage = LocalDateTime.now(ZoneId.of("Africa/Tunis"))
+                .format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
         Vehicule vehicule = new Vehicule();
         vehicule.setImmatriculation("DEF-" + horodatage);
         vehicule.setMarque("Inconnue");
